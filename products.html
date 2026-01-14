@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GuyanConnect | Products</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+    <div class="topbar-content">
+        <div class="brand">GuyanConnect</div>
+
+        <!-- Search + Category -->
+        <div class="topbar-search" style="display:flex; align-items:center; gap:10px; flex:1; flex-wrap: wrap;">
+            <!-- Category Dropdown -->
+            <select id="category-dropdown" onchange="filterCategory()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+
+            <!-- Search Input -->
+            <div style="position:relative; flex:1; min-width:250px;">
+                <input type="text" id="search-input" placeholder="Search products..." value="{{ request.args.get('search','') }}">
+                <button onclick="submitSearch()">Search</button>
+                <div id="suggestions" class="suggestions"></div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-actions">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/cart">Cart</a>
+        </div>
+    </div>
+</div>
+
+<!-- Store Layout -->
+<div class="store-layout">
+    <div class="products">
+        <h2>
+            {% if request.args.get("category") %}
+                {{ request.args.get("category") }} Products
+            {% elif request.args.get("search") %}
+                Search results for "{{ request.args.get("search") }}"
+            {% else %}
+                All Products
+            {% endif %}
+        </h2>
+
+        <div class="product-grid">
+            {% if products %}
+                {% for product in products %}
+                <div class="product-card">
+                    <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}">
+                    <h4>{{ product.name }}</h4>
+                    <div class="price">$ {{ product.price }}</div>
+                    <a class="btn" href="/add-to-cart/{{ product.id }}">Add to Cart</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No products found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <p>&copy; 2026 GuyanConnect — Built in Guyana 🇬🇾</p>
+</div>
+
+<!-- Scripts -->
+<script>
+const searchInput = document.getElementById("search-input");
+const suggestions = document.getElementById("suggestions");
+const categoryDropdown = document.getElementById("category-dropdown");
+
+// Live search
+searchInput.addEventListener("input", function() {
+    const query = this.value.trim();
+    if (!query) {
+        suggestions.style.display = "none";
+        suggestions.innerHTML = "";
+        return;
+    }
+
+    fetch(`/search?q=${query}`)
+        .then(res => res.json())
+        .then(data => {
+            suggestions.innerHTML = "";
+            if (!data.length) {
+                suggestions.style.display = "none";
+                return;
+            }
+
+            data.forEach(item => {
+                const div = document.createElement("div");
+                div.innerHTML = `<img src="/static/images/${item.image}" alt="${item.name}"> ${item.name} - $${item.price}`;
+                div.addEventListener("click", () => {
+                    window.location.href = `/products?search=${encodeURIComponent(item.name)}&category=${encodeURIComponent(categoryDropdown.value)}`;
+                });
+                suggestions.appendChild(div);
+            });
+            suggestions.style.display = "block";
+        });
+});
+
+// Hide suggestions when clicking outside
+document.addEventListener("click", function(e) {
+    if (!searchInput.contains(e.target) && !suggestions.contains(e.target)) {
+        suggestions.style.display = "none";
+    }
+});
+
+// Search submission
+function submitSearch() {
+    const query = searchInput.value.trim();
+    const category = categoryDropdown.value;
+    let url = "/products?";
+    if (query) url += `search=${encodeURIComponent(query)}&`;
+    if (category) url += `category=${encodeURIComponent(category)}`;
+    window.location.href = url;
+}
+
+// Category filter
+function filterCategory() {
+    submitSearch();
+}
+</script>
+
+</body>
+</html>
+

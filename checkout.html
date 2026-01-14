@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GuyanConnect | Checkout</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+    <div class="topbar-content">
+        <div class="brand">GuyanConnect</div>
+        <div class="nav-actions">
+            <a href="/">Home</a>
+            <a href="/products">Shop</a>
+            <a href="/cart">Cart</a>
+        </div>
+    </div>
+</div>
+
+<!-- ===== CHECKOUT ===== -->
+<div class="checkout-container">
+
+{% if cart_items %}
+
+<div class="checkout-grid">
+
+    <!-- ===== LEFT: PAYMENT ===== -->
+    <div class="payment-form">
+        <h2>Checkout</h2>
+
+        <form method="POST" action="/place-order">
+
+            <h4>Customer Info</h4>
+            <input type="text" name="name" placeholder="Full Name" required>
+            <input type="email" name="email" placeholder="Email Address" required>
+
+            <h4>Shipping</h4>
+            <input type="text" name="address" placeholder="Street Address" required>
+            <input type="text" name="city" placeholder="City" required>
+            <input type="text" name="country" placeholder="Country" required>
+
+            <h4>Payment</h4>
+            <input type="text" name="card" placeholder="Card Number" required>
+            <input type="text" name="expiry" placeholder="MM/YY" required>
+            <input type="text" name="cvv" placeholder="CVV" required>
+
+            <button type="submit" class="btn checkout-btn">
+                Pay ${{ total }}
+            </button>
+        </form>
+    </div>
+
+    <!-- ===== RIGHT: SUMMARY ===== -->
+    <div class="cart-summary">
+        <h3>Your Order</h3>
+
+        <ul>
+            {% for item in cart_items %}
+            <li>
+                <span>{{ item.name }}</span>
+                <span>$ {{ item.price }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <hr>
+
+        <p class="total">Total: <strong>$ {{ total }}</strong></p>
+    </div>
+
+</div>
+
+{% else %}
+<div class="empty-cart">
+    <h3>Your cart is empty 😢</h3>
+    <a href="/products" class="btn">Shop Now</a>
+</div>
+{% endif %}
+
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+    <p>&copy; 2026 GuyanConnect — Secure Checkout 🔒</p>
+</div>
+
+</body>
+</html>
+

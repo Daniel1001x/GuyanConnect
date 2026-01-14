@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GuyanConnect | Cart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+    <div class="topbar-content">
+        <div class="brand">GuyanConnect</div>
+
+        <div class="nav-actions">
+            <a href="/">Home</a>
+            <a href="/products">Shop</a>
+            <a href="/cart" class="active">Cart</a>
+        </div>
+    </div>
+</div>
+
+<!-- ===== CART LAYOUT ===== -->
+<div class="cart-layout">
+
+    <div class="cart-container">
+
+        <h2>Your Shopping Cart</h2>
+
+        {% if cart_items %}
+
+        <div class="cart-grid">
+
+            <!-- CART ITEMS -->
+            <div class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-row">
+                    <img src="{{ url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}">
+                    <div class="cart-details">
+                        <h4>{{ item.name }}</h4>
+                        <p>$ {{ item.price }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <p>Items: {{ cart_items|length }}</p>
+                <p class="total">Total: <strong>$ {{ total }}</strong></p>
+
+                <a href="/checkout" class="btn checkout-btn">Proceed to Checkout</a>
+                <a href="/clear-cart" class="btn danger">Clear Cart</a>
+            </div>
+
+        </div>
+
+        {% else %}
+        <div class="empty-cart">
+            <h3>Your cart is empty 😢</h3>
+            <p>Start shopping now!</p>
+            <a href="/products" class="btn">Browse Products</a>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+    <p>&copy; 2026 GuyanConnect — Built in Guyana 🇬🇾</p>
+</div>
+
+</body>
+</html>
+
+
